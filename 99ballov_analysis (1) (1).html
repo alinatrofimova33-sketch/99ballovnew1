@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INFLUENCE — Анализ кампании 99баллов</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --accent: #ff3d5a;
+    --accent2: #ff8c42;
+    --accent3: #4ade80;
+    --accent4: #60a5fa;
+    --text: #f0f0f8;
+    --text-muted: #7070a0;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID NOISE BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,61,90,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,61,90,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 60px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 60px;
+  }
+
+  .header-tag {
+    display: inline-block;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .header-meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .header-meta-item strong {
+    color: var(--text);
+    display: block;
+    font-size: 15px;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FUNNEL SECTION */
+  .funnel-section {
+    margin-bottom: 72px;
+  }
+
+  .funnel {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .funnel-step {
+    flex: 1;
+    min-width: 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px 20px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .funnel-step:hover {
+    border-color: rgba(255,61,90,0.3);
+  }
+
+  .funnel-step-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .funnel-step-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(18px, 3vw, 28px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .funnel-step-cr {
+    font-size: 12px;
+    padding: 2px 8px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+
+  .cr-ok { background: rgba(74,222,128,0.15); color: var(--accent3); }
+  .cr-bad { background: rgba(255,61,90,0.15); color: var(--accent); }
+  .cr-warn { background: rgba(255,140,66,0.15); color: var(--accent2); }
+
+  .funnel-arrow {
+    color: var(--text-muted);
+    font-size: 20px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  /* PROBLEM HIGHLIGHT */
+  .problem-bar {
+    margin-top: 20px;
+    background: rgba(255,61,90,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .problem-bar strong {
+    color: var(--accent);
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 72px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .kpi-card.red::before { background: var(--accent); }
+  .kpi-card.green::before { background: var(--accent3); }
+  .kpi-card.orange::before { background: var(--accent2); }
+  .kpi-card.blue::before { background: var(--accent4); }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .kpi-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .kpi-card.red .kpi-value { color: var(--accent); }
+  .kpi-card.green .kpi-value { color: var(--accent3); }
+  .kpi-card.orange .kpi-value { color: var(--accent2); }
+  .kpi-card.blue .kpi-value { color: var(--accent4); }
+
+  .kpi-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* TREND CHART */
+  .trend-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 72px;
+  }
+
+  .trend-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .trend-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .trend-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 80px;
+  }
+
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    transition: opacity 0.2s;
+    min-height: 4px;
+  }
+
+  .bar:hover { opacity: 0.8; }
+
+  .bar-month {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .bar-val {
+    font-size: 10px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* MAX CHANNEL SECTION */
+  .channel-section {
+    margin-bottom: 72px;
+  }
+
+  .channel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .channel-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .channel-badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+
+  .badge-good { background: rgba(74,222,128,0.15); color: var(--accent3); }
+  .badge-bad { background: rgba(255,61,90,0.15); color: var(--accent); }
+  .badge-warn { background: rgba(255,140,66,0.15); color: var(--accent2); }
+
+  .posts-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  .posts-table th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .posts-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .posts-table tr:last-child td { border-bottom: none; }
+
+  .posts-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .views-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .views-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .views-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent4);
+  }
+
+  .views-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    min-width: 50px;
+    text-align: right;
+  }
+
+  /* DIAGNOSIS CARDS */
+  .diagnosis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 72px;
+  }
+
+  .diagnosis-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+  }
+
+  .diagnosis-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 16px;
+    opacity: 0.15;
+  }
+
+  .diagnosis-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .diagnosis-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* COMPETITORS */
+  .competitors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 72px;
+  }
+
+  .competitor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .competitor-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .platform-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .pill {
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  .pill.active {
+    border-color: var(--accent4);
+    color: var(--accent4);
+  }
+
+  .competitor-insight {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+
+  .competitor-insight strong {
+    color: var(--accent2);
+  }
+
+  /* RECOMMENDATIONS */
+  .recs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 72px;
+  }
+
+  @media (max-width: 640px) {
+    .recs-grid { grid-template-columns: 1fr; }
+    .trend-row { grid-template-columns: 1fr; }
+    .funnel { flex-direction: column; }
+    .funnel-arrow { transform: rotate(90deg); }
+  }
+
+  .rec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+  }
+
+  .rec-card.priority {
+    border-color: rgba(255,61,90,0.4);
+    background: rgba(255,61,90,0.05);
+  }
+
+  .rec-priority-tag {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .rec-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .rec-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .rec-impact {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .rec-impact-item {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .rec-impact-item strong {
+    display: block;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  /* VORONKA SCHEMA */
+  .schema-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px;
+    margin-bottom: 72px;
+  }
+
+  .schema-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--text-muted);
+  }
+
+  .schema-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .schema-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .schema-node {
+    flex: 1;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .schema-node.current {
+    background: rgba(255,61,90,0.08);
+    border-color: rgba(255,61,90,0.3);
+  }
+
+  .schema-node.target {
+    background: rgba(74,222,128,0.08);
+    border-color: rgba(74,222,128,0.3);
+  }
+
+  .schema-node-tag {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .schema-node.current .schema-node-tag { color: var(--accent); }
+  .schema-node.target .schema-node-tag { color: var(--accent3); }
+
+  .schema-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+    color: var(--text-muted);
+    font-size: 18px;
+  }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate {
+    animation: fadeUp 0.5s ease forwards;
+    opacity: 0;
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  .highlight { color: var(--accent); }
+  .highlight-green { color: var(--accent3); }
+  .highlight-orange { color: var(--accent2); }
+  .highlight-blue { color: var(--accent4); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header animate">
+    <div class="header-tag">Influence Marketing Report</div>
+    <h1>Анализ кампании<br><span>99 баллов</span></h1>
+    <div class="header-meta">
+      <div class="header-meta-item">
+        <strong>Январь — Март 2026</strong>
+        Период кампании
+      </div>
+      <div class="header-meta-item">
+        <strong>₽1 254 400</strong>
+        Общий бюджет
+      </div>
+      <div class="header-meta-item">
+        <strong>MAX + TG</strong>
+        Платформы
+      </div>
+      <div class="header-meta-item">
+        <strong>946 648</strong>
+        Суммарный охват
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNNEL -->
+  <div class="funnel-section animate delay-1">
+    <div class="section-title">Воронка кампании</div>
+    <div class="funnel">
+      <div class="funnel-step">
+        <div class="funnel-step-label">Охват</div>
+        <div class="funnel-step-value">946 648</div>
+        <div class="funnel-step-cr cr-ok">Старт</div>
+      </div>
+      <div class="funnel-arrow">→</div>
+      <div class="funnel-step">
+        <div class="funnel-step-label">Подписки (скорр.)</div>
+        <div class="funnel-step-value">7 928</div>
+        <div class="funnel-step-cr cr-warn">CR 0,84%</div>
+      </div>
+      <div class="funnel-arrow">→</div>
+      <div class="funnel-step" style="border-color: rgba(255,61,90,0.4);">
+        <div class="funnel-step-label">Лиды (скорр.)</div>
+        <div class="funnel-step-value" style="color:var(--accent)">213</div>
+        <div class="funnel-step-cr cr-bad">CR 2,7% ⚠</div>
+      </div>
+      <div class="funnel-arrow">→</div>
+      <div class="funnel-step">
+        <div class="funnel-step-label">Оплаты (скорр.)</div>
+        <div class="funnel-step-value">12</div>
+        <div class="funnel-step-cr cr-ok">CR 5,6%</div>
+      </div>
+    </div>
+    <div class="problem-bar">
+      <strong>Системная проблема:</strong> 97% подписчиков не делают ничего после подписки. CR подписка→лид стабилен все 3 месяца (2,6–2,8%) — это не случайность, это отсутствие воронки. CR лид→оплата 5,6% в норме — проблема не в отделе продаж.
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="section-title animate delay-2">Ключевые метрики</div>
+  <div class="kpi-grid animate delay-2">
+    <div class="kpi-card red">
+      <div class="kpi-label">ROAS прямой</div>
+      <div class="kpi-value">0,06</div>
+      <div class="kpi-note">Кампания пока убыточна по прямому атрибуту</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">ROAS (qr2)</div>
+      <div class="kpi-value">0,37</div>
+      <div class="kpi-note">С учётом подписчиков Битрикс — лучше, но ниже 1</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">CPF скорр. итог</div>
+      <div class="kpi-value">₽158</div>
+      <div class="kpi-note">Снижается каждый месяц: 264 → 153 → 118</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">CPL скорр. итог</div>
+      <div class="kpi-value">₽5 881</div>
+      <div class="kpi-note">Снижается: 9 436 → 5 991 → 4 213</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">CAC (qr2)</div>
+      <div class="kpi-value">₽36 894</div>
+      <div class="kpi-note">Стоимость привлечения оплатившего клиента</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">ERR канала MAX</div>
+      <div class="kpi-value">40–80%</div>
+      <div class="kpi-note">Аудитория родителей живая и читает активно</div>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div class="section-title animate">Динамика по месяцам</div>
+  <div class="trend-row animate">
+    <div class="trend-card">
+      <div class="trend-label">CPF скорр. (₽)</div>
+      <div class="trend-title">Стоимость подписки ↓</div>
+      <div class="bar-chart">
+        <div class="bar-group">
+          <div class="bar-val">264</div>
+          <div class="bar" style="height:80%; background: var(--accent); opacity:0.6;"></div>
+          <div class="bar-month">Янв</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-val">153</div>
+          <div class="bar" style="height:55%; background: var(--accent); opacity:0.8;"></div>
+          <div class="bar-month">Фев</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-val">118</div>
+          <div class="bar" style="height:35%; background: var(--accent3);"></div>
+          <div class="bar-month">Мар</div>
+        </div>
+      </div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-label">CPL скорр. (₽)</div>
+      <div class="trend-title">Стоимость лида ↓</div>
+      <div class="bar-chart">
+        <div class="bar-group">
+          <div class="bar-val">9 436</div>
+          <div class="bar" style="height:80%; background: var(--accent); opacity:0.6;"></div>
+          <div class="bar-month">Янв</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-val">5 991</div>
+          <div class="bar" style="height:52%; background: var(--accent); opacity:0.8;"></div>
+          <div class="bar-month">Фев</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-val">4 213</div>
+          <div class="bar" style="height:35%; background: var(--accent3);"></div>
+          <div class="bar-month">Мар</div>
+        </div>
+      </div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-label">Подписки скорр.</div>
+      <div class="trend-title">Прирост аудитории</div>
+      <div class="bar-chart">
+        <div class="bar-group">
+          <div class="bar-val">1 354</div>
+          <div class="bar" style="height:40%; background: var(--accent4); opacity:0.7;"></div>
+          <div class="bar-month">Янв</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-val">3 482</div>
+          <div class="bar" style="height:100%; background: var(--accent4);"></div>
+          <div class="bar-month">Фев</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-val">3 093</div>
+          <div class="bar" style="height:88%; background: var(--accent4); opacity:0.9;"></div>
+          <div class="bar-month">Мар</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAX CHANNEL -->
+  <div class="channel-section animate">
+    <div class="section-title">Анализ канала MAX @school99ballov</div>
+    <div class="channel-header">
+      <div>
+        <div class="channel-name">Основной канал (родители)</div>
+        <div style="font-size:13px; color:var(--text-muted); margin-top:6px;">3 066 подписчиков · создан 01.10.2025 · 0,3 поста/день</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-self:flex-start;">
+        <span class="channel-badge badge-good">ERR 40–80% ✓</span>
+        <span class="channel-badge badge-bad">Лид-магнит ✗</span>
+        <span class="channel-badge badge-bad">Частота низкая ✗</span>
+      </div>
+    </div>
+
+    <table class="posts-table">
+      <thead>
+        <tr>
+          <th>Пост</th>
+          <th>Тип</th>
+          <th>Просмотры</th>
+          <th>Реакции</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Налоговый вычет за обучение</td>
+          <td><span class="channel-badge badge-good">Полезный</span></td>
+          <td>
+            <div class="views-bar-wrap">
+              <div class="views-bar-bg"><div class="views-bar-fill" style="width:100%"></div></div>
+              <span class="views-num highlight-blue">2 449</span>
+            </div>
+          </td>
+          <td style="color:var(--text-muted)">8</td>
+        </tr>
+        <tr>
+          <td>+20 баллов за 4 недели</td>
+          <td><span class="channel-badge badge-warn">Продающий</span></td>
+          <td>
+            <div class="views-bar-wrap">
+              <div class="views-bar-bg"><div class="views-bar-fill" style="width:86%"></div></div>
+              <span class="views-num highlight-blue">2 100</span>
+            </div>
+          </td>
+          <td style="color:var(--text-muted)">13</td>
+        </tr>
+        <tr>
+          <td>Квоты в университетах</td>
+          <td><span class="channel-badge badge-good">Новость</span></td>
+          <td>
+            <div class="views-bar-wrap">
+              <div class="views-bar-bg"><div class="views-bar-fill" style="width:78%"></div></div>
+              <span class="views-num highlight-blue">1 910</span>
+            </div>
+          </td>
+          <td style="color:var(--text-muted)">10</td>
+        </tr>
+        <tr>
+          <td>Опрос: форма поступления</td>
+          <td><span class="channel-badge badge-good">Вовлечение</span></td>
+          <td>
+            <div class="views-bar-wrap">
+              <div class="views-bar-bg"><div class="views-bar-fill" style="width:73%"></div></div>
+              <span class="views-num highlight-blue">1 776</span>
+            </div>
+          </td>
+          <td style="color:var(--accent3); font-weight:600">77 ↑</td>
+        </tr>
+        <tr>
+          <td>Бюджетные места Минобрнауки</td>
+          <td><span class="channel-badge badge-good">Новость</span></td>
+          <td>
+            <div class="views-bar-wrap">
+              <div class="views-bar-bg"><div class="views-bar-fill" style="width:64%"></div></div>
+              <span class="views-num highlight-blue">1 574</span>
+            </div>
+          </td>
+          <td style="color:var(--text-muted)">19</td>
+        </tr>
+        <tr>
+          <td>80% родителей теряют место на бюджете</td>
+          <td><span class="channel-badge badge-warn">Боль ЦА</span></td>
+          <td>
+            <div class="views-bar-wrap">
+              <div class="views-bar-bg"><div class="views-bar-fill" style="width:47%"></div></div>
+              <span class="views-num highlight-blue">1 162</span>
+            </div>
+          </td>
+          <td style="color:var(--text-muted)">26</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="problem-bar">
+      <strong>Инсайт:</strong> Родители читают молча — налоговый вычет: 2 449 просмотров и только 8 реакций. Это не мёртвая аудитория, это паттерн поведения. Конверсия должна идти через <strong>прямое действие</strong> (бот, кнопка), а не через реакции.
+    </div>
+  </div>
+
+  <!-- VORONKA CURRENT VS TARGET -->
+  <div class="section-title animate">Текущая воронка vs Целевая</div>
+  <div class="schema-wrap animate">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+      <div>
+        <div class="schema-title" style="color:var(--accent)">— Сейчас (проблема)</div>
+        <div class="schema-flow">
+          <div class="schema-node current">
+            <div class="schema-node-tag">Вход</div>
+            Реклама в пабликах → подписка на MAX
+          </div>
+          <div class="schema-divider">↓</div>
+          <div class="schema-node current">
+            <div class="schema-node-tag">Канал</div>
+            Полезный контент без следующего шага
+          </div>
+          <div class="schema-divider">↓</div>
+          <div class="schema-node current">
+            <div class="schema-node-tag">Пустота</div>
+            Нет бота · нет оффера · нет CTA
+          </div>
+          <div class="schema-divider">↓</div>
+          <div class="schema-node current">
+            <div class="schema-node-tag">Итог</div>
+            Подписчик уходит не оставив заявку
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="schema-title" style="color:var(--accent3)">→ Цель</div>
+        <div class="schema-flow">
+          <div class="schema-node target">
+            <div class="schema-node-tag">Вход</div>
+            TG-канал препода → тёплый трафик в MAX
+          </div>
+          <div class="schema-divider">↓</div>
+          <div class="schema-node target">
+            <div class="schema-node-tag">Лид-магнит</div>
+            Бот: "напиши СТАРТ → план подготовки под балл"
+          </div>
+          <div class="schema-divider">↓</div>
+          <div class="schema-node target">
+            <div class="schema-node-tag">Квалификация</div>
+            Предмет · класс · цель по баллам
+          </div>
+          <div class="schema-divider">↓</div>
+          <div class="schema-node target">
+            <div class="schema-node-tag">Конверсия</div>
+            Персонализированный оффер → заявка
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGNOSIS -->
+  <div class="section-title animate">Диагностика проблем</div>
+  <div class="diagnosis-grid animate">
+    <div class="diagnosis-card">
+      <div class="diagnosis-num" style="color:var(--accent)">01</div>
+      <div class="diagnosis-title highlight">Нет лид-магнита</div>
+      <div class="diagnosis-text">Оффер "+20 баллов за 4 недели" — это обещание, не лид-магнит. Родитель читает, интересуется — и не знает что делать дальше. Нет бота, нет формы, нет конкретного бесплатного шага.</div>
+    </div>
+    <div class="diagnosis-card">
+      <div class="diagnosis-num" style="color:var(--accent)">02</div>
+      <div class="diagnosis-title highlight">Холодный трафик в MAX не конвертит</div>
+      <div class="diagnosis-text">Школьники не привыкли подписываться на каналы в MAX как в TG. Умскул и Вебиум решают это иначе: сначала греют в TG, потом переводят лояльную аудиторию в MAX.</div>
+    </div>
+    <div class="diagnosis-card">
+      <div class="diagnosis-num" style="color:var(--accent)">03</div>
+      <div class="diagnosis-title highlight">Частота 0,3 поста/день</div>
+      <div class="diagnosis-text">8 постов в месяц убивает прогрев. Родитель подписался — неделю ничего не видит — забыл зачем подписался. Каждый следующий пост работает как первый контакт.</div>
+    </div>
+    <div class="diagnosis-card">
+      <div class="diagnosis-num" style="color:var(--accent2)">04</div>
+      <div class="diagnosis-title highlight-orange">Каналы преподов — учебный ресурс, не воронка</div>
+      <div class="diagnosis-text">Контент даёт пользу, но нет моста к покупке. Нет результатов учеников, нет дедлайн-механик. У Вероники (@obshna100) серия из 5 постов про курс роняет охват с 490 до 189 просмотров.</div>
+    </div>
+  </div>
+
+  <!-- COMPETITORS -->
+  <div class="section-title animate">Конкурентный анализ</div>
+  <div class="competitors-grid animate">
+    <div class="competitor-card">
+      <div class="competitor-name">
+        Умскул
+        <span class="channel-badge badge-good">Активен в MAX</span>
+      </div>
+      <div class="platform-pills">
+        <span class="pill active">TG</span>
+        <span class="pill active">VK</span>
+        <span class="pill active">MAX</span>
+      </div>
+      <div class="competitor-insight">
+        <strong>Ключевая механика:</strong> преподы гонят аудиторию из TG в открытые каналы в MAX. Реклама на школьный сегмент прямо внутри MAX. Марафоны преподавателей по актуальным темам (ВПР).
+      </div>
+    </div>
+    <div class="competitor-card">
+      <div class="competitor-name">
+        Вебиум
+        <span class="channel-badge badge-warn">Механика есть, исполнение слабое</span>
+      </div>
+      <div class="platform-pills">
+        <span class="pill active">TG</span>
+        <span class="pill active">VK</span>
+        <span class="pill">MAX пусто</span>
+      </div>
+      <div class="competitor-insight">
+        <strong>Та же механика что у Умскула</strong>, но каналы преподов в MAX пустые и накрученные. Это хуже чем ничего — холодный пользователь приходит и уходит с недоверием.
+      </div>
+    </div>
+    <div class="competitor-card">
+      <div class="competitor-name">
+        100балльный
+        <span class="channel-badge badge-warn">MAX как запасной</span>
+      </div>
+      <div class="platform-pills">
+        <span class="pill active">TG</span>
+        <span class="pill active">VK — основной</span>
+        <span class="pill">MAX резерв</span>
+      </div>
+      <div class="competitor-insight">
+        Каналы по всем предметам созданы, но трафик не гонят. <strong>Закупают рекламу в MAX и ведут в VK</strong> — используют MAX как рекламный инвентарь, не как площадку удержания.
+      </div>
+    </div>
+    <div class="competitor-card">
+      <div class="competitor-name">
+        Фоксфорд / Сотка
+        <span class="channel-badge badge-bad">MAX не используют</span>
+      </div>
+      <div class="platform-pills">
+        <span class="pill active">TG</span>
+        <span class="pill active">VK</span>
+        <span class="pill">MAX нет</span>
+      </div>
+      <div class="competitor-insight">
+        В MAX не присутствуют активно. <strong>Рынок в MAX не занят</strong> — у 99баллов есть реальное окно возможности при правильно выстроенной механике.
+      </div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="section-title animate">Рекомендации</div>
+  <div class="problem-bar animate" style="margin-bottom:24px; border-left-color: var(--accent4); background: rgba(96,165,250,0.06);">
+    <strong style="color:var(--accent4)">Применимо к обеим платформам:</strong> все рекомендации ниже относятся как к каналам в MAX, так и к TG-каналам преподавателей — если не указано иное.
+  </div>
+  <div class="recs-grid animate">
+    <div class="rec-card priority">
+      <span class="rec-priority-tag">🔥 Срочно · Неделя 1</span>
+      <div class="rec-title">Запустить бота с лид-магнитом</div>
+      <div class="rec-text">Один конкретный лид-магнит с автовыдачей: "Напиши СТАРТ → получи план подготовки к ЕГЭ под нужный балл". Бот задаёт 3 вопроса (предмет, класс, цель) → персонализированный оффер. Это закрывает главную дыру — переход от "читаю" к "оставляю заявку".</div>
+      <div class="rec-impact">
+        <div class="rec-impact-item"><strong>Канал</strong>MAX основной</div>
+        <div class="rec-impact-item"><strong>Ожидаемый эффект</strong>↑ CR подписка→лид</div>
+      </div>
+    </div>
+    <div class="rec-card priority">
+      <span class="rec-priority-tag">🔥 Срочно · Неделя 1</span>
+      <div class="rec-title">Кросс-трафик TG → MAX</div>
+      <div class="rec-text">Добавить в TG-каналы Маши и Вероники закреплённый пост с переходом в MAX: "Шпоры и закреп — только в MAX, ссылка тут". Тёплая аудитория, которая уже знает препода, конвертится в 3–5 раз лучше холодной.</div>
+      <div class="rec-impact">
+        <div class="rec-impact-item"><strong>Каналы</strong>@shagov99, @obshna100</div>
+        <div class="rec-impact-item"><strong>Стоимость</strong>Бесплатно</div>
+      </div>
+    </div>
+    <div class="rec-card">
+      <span class="rec-priority-tag">📅 Месяц 1</span>
+      <div class="rec-title">Увеличить частоту MAX до 1 поста/день</div>
+      <div class="rec-text">С 0,3 до 1 поста в день. Контент уже правильный по тематике — просто его катастрофически мало. 8 постов в месяц недостаточно для прогрева родителей. Добавить серию: полезный пост → результат ученика → продающий пост.</div>
+      <div class="rec-impact">
+        <div class="rec-impact-item"><strong>Канал</strong>MAX основной</div>
+        <div class="rec-impact-item"><strong>Цель</strong>ERR не потерять, +прогрев</div>
+      </div>
+    </div>
+    <div class="rec-card">
+      <span class="rec-priority-tag">📅 Месяц 1</span>
+      <div class="rec-title">Результаты учеников в контент-план</div>
+      <div class="rec-text">За 20 последних постов @obshna100 — ни одного скрина с баллами. В нише это главная конверсионная механика. Минимум 2 поста в неделю с реальными результатами: "ученик X пришёл с 52 балла, сдал на 78 — вот что делал".</div>
+      <div class="rec-impact">
+        <div class="rec-impact-item"><strong>Каналы</strong>Все преподские</div>
+        <div class="rec-impact-item"><strong>Эффект</strong>↑ доверие → ↑ конверсия</div>
+      </div>
+    </div>
+    <div class="rec-card">
+      <span class="rec-priority-tag">📅 Месяц 2</span>
+      <div class="rec-title">Событийный контент по календарю ЕГЭ</div>
+      <div class="rec-text">Каждый СтатГрад, ЕГКР, обновление ФИПИ — повод для поста с разбором в тот же день. Вероника уже делала это после досрочного ЕГЭ (744 просмотра — лучший результат в канале). Нужно сделать системой.</div>
+      <div class="rec-impact">
+        <div class="rec-impact-item"><strong>Каналы</strong>@obshna100, @ege99mat</div>
+        <div class="rec-impact-item"><strong>Модель</strong>Умскул, Вебиум</div>
+      </div>
+    </div>
+    <div class="rec-card">
+      <span class="rec-priority-tag">📅 Месяц 2</span>
+      <div class="rec-title">Экосистема предметных каналов</div>
+      <div class="rec-text">В каждом предметном канале добавить раздел "другие предметы" со ссылками на остальные каналы сети. Это бесплатный кросс-трафик внутри своей же аудитории. Математика → Русский → Общество — они нередко сдают несколько предметов.</div>
+      <div class="rec-impact">
+        <div class="rec-impact-item"><strong>Модель</strong>100балльный репетитор</div>
+        <div class="rec-impact-item"><strong>Стоимость</strong>Бесплатно</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    INFLUENCE · Анализ кампании 99баллов · Апрель 2026
+  </div>
+
+</div>
+
+</body>
+</html>
